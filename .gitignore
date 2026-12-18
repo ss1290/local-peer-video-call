@@ -66,6 +66,9 @@ yarn-error.log
 # testing
 /coverage
 
+# Local diagnostic output
+phone-crash-log.txt
+
 # Yarn
 .yarn/*
 !.yarn/patches
