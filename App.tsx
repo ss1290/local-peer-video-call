@@ -50,11 +50,16 @@ function App() {
   );
   const [muted, setMuted] = React.useState(false);
   const [cameraEnabled, setCameraEnabled] = React.useState(true);
+  const [remoteCameraEnabled, setRemoteCameraEnabled] = React.useState(true);
+  const [remoteMuted, setRemoteMuted] = React.useState(false);
+  const [signalingConnected, setSignalingConnected] = React.useState(false);
   const [remoteStream, setRemoteStream] = React.useState<MediaStream | null>(
     null,
   );
-  const isConnected =
-    status === 'Connected to host' || status.startsWith('Room ');
+  const isConnected = signalingConnected;
+  const sendControl = React.useCallback((action: string) => {
+    LocalSignaling?.sendSignalingMessage?.(JSON.stringify({ type: 'control', action }));
+  }, []);
   const peerRef = React.useRef<RTCPeerConnection | null>(null);
   const makePeer = React.useCallback((stream: MediaStream) => {
     const peer = new RTCPeerConnection({ iceServers: [] });
@@ -77,6 +82,22 @@ function App() {
       async (event: any) => {
         try {
           const signal = JSON.parse(event.message);
+          if (signal.type === 'control') {
+            if (signal.action === 'camera-off') setRemoteCameraEnabled(false);
+            if (signal.action === 'camera-on') setRemoteCameraEnabled(true);
+            if (signal.action === 'mute') setRemoteMuted(true);
+            if (signal.action === 'unmute') setRemoteMuted(false);
+            if (signal.action === 'end-call') {
+              peerRef.current?.close();
+              peerRef.current = null;
+              setRemoteStream(null);
+              localStream?.getTracks().forEach(track => track.stop());
+              setLocalStream(null);
+              setSignalingConnected(false);
+              setStatus('Peer ended the call');
+            }
+            return;
+          }
           if (!localStream) return;
           const peer = peerRef.current ?? makePeer(localStream);
           if (signal.type === 'offer') {
@@ -143,9 +164,12 @@ function App() {
       await LocalSignaling?.stopLocalServer?.();
     } catch {}
     resetSession();
+    setSignalingConnected(false);
   };
   const endCall = async () => {
+    sendControl('end-call');
     endPreview();
+    setSignalingConnected(false);
     try {
       await LocalSignaling?.stopLocalServer?.();
     } catch {}
@@ -165,13 +189,17 @@ function App() {
     localStream?.getAudioTracks().forEach(track => {
       track.enabled = muted;
     });
-    setMuted(!muted);
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    sendControl(nextMuted ? 'mute' : 'unmute');
   };
   const toggleCamera = () => {
     localStream?.getVideoTracks().forEach(track => {
       track.enabled = !cameraEnabled;
     });
-    setCameraEnabled(!cameraEnabled);
+    const nextEnabled = !cameraEnabled;
+    setCameraEnabled(nextEnabled);
+    sendControl(nextEnabled ? 'camera-on' : 'camera-off');
   };
   if (mode === 'home')
     return (
@@ -233,12 +261,19 @@ function App() {
             )
           )}
           {remoteStream && (
-            <RTCView
-              streamURL={remoteStream.toURL()}
-              style={styles.preview}
-              objectFit="cover"
-            />
+            remoteCameraEnabled ? (
+              <RTCView
+                streamURL={remoteStream.toURL()}
+                style={styles.preview}
+                objectFit="cover"
+              />
+            ) : (
+              <View style={[styles.preview, styles.cameraOff]}>
+                <Text style={styles.cameraOffText}>Peer camera off</Text>
+              </View>
+            )
           )}
+          {remoteMuted && <Text style={styles.peerNotice}>Peer is muted</Text>}
           {mode === 'client' && !isConnected && (
             <TextInput
               value={ip}
@@ -256,6 +291,7 @@ function App() {
                   if (!LocalSignaling?.startLocalServer)
                     throw new Error('Native signaling unavailable');
                   const details = await LocalSignaling.startLocalServer();
+                  setSignalingConnected(true);
                   setStatus(
                     `Room ${details.roomId} • ${details.ip}:${details.port}`,
                   );
@@ -275,6 +311,7 @@ function App() {
                     hostIp,
                     Number(hostPort || 0),
                   );
+                  setSignalingConnected(true);
                   setStatus('Connected to host');
                 } catch {
                   setStatus('Connection failed');
@@ -381,6 +418,7 @@ const styles = StyleSheet.create({
   },
   cameraOff: { alignItems: 'center', justifyContent: 'center' },
   cameraOffText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  peerNotice: { color: '#ffcf66', textAlign: 'center', marginBottom: 8 },
 });
 
 export default App;
