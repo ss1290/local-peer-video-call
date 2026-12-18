@@ -286,14 +286,14 @@ function App() {
               {mode === 'host' ? 'Start local server' : 'Connect to host'}
             </Text>
           </Pressable>}
-          {localStream && (
+          {localStream && isConnected && (
             <Pressable style={styles.primary} onPress={startCall}>
-              <Text style={styles.buttonText}>Start video call</Text>
+              <Text style={styles.buttonText}>Call peer</Text>
             </Pressable>
           )}
           {!localStream && (
             <Pressable style={styles.secondary} onPress={startPreview}>
-              <Text style={styles.secondaryText}>Test camera and microphone</Text>
+              <Text style={styles.secondaryText}>Enable camera & microphone</Text>
             </Pressable>
           )}
           {localStream && (
