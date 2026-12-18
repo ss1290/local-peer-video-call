@@ -323,7 +323,7 @@ function App() {
               {mode === 'host' ? 'Start local server' : 'Connect to host'}
             </Text>
           </Pressable>}
-          {localStream && isConnected && (
+          {localStream && isConnected && !remoteStream && (
             <Pressable style={styles.primary} onPress={startCall}>
               <Text style={styles.buttonText}>Call peer</Text>
             </Pressable>
