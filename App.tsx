@@ -17,6 +17,7 @@ import {
   Platform,
   DeviceEventEmitter,
   ScrollView,
+  Keyboard,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -37,6 +38,7 @@ function App() {
   const setSession = useSessionStore(state => state.setSession);
   const setMode = (value: 'home' | 'host' | 'client') =>
     setSession({ mode: value === 'home' ? null : value });
+  const resetSession = useSessionStore(state => state.reset);
   const [ip, setIp] = React.useState('');
   const status = useSessionStore(state => state.status);
   const setStatus = React.useCallback(
@@ -132,6 +134,14 @@ function App() {
     setLocalStream(null);
     setStatus('Call ended');
   };
+  const leaveSession = async () => {
+    Keyboard.dismiss();
+    endPreview();
+    try {
+      await LocalSignaling?.stopLocalServer?.();
+    } catch {}
+    resetSession();
+  };
   const startCall = async () => {
     if (!localStream) await startPreview();
     const stream = localStream;
@@ -225,6 +235,7 @@ function App() {
           <Pressable
             style={styles.primary}
             onPress={async () => {
+              Keyboard.dismiss();
               if (mode === 'host') {
                 try {
                   if (!LocalSignaling?.startLocalServer)
@@ -265,14 +276,11 @@ function App() {
               <Text style={styles.buttonText}>Start video call</Text>
             </Pressable>
           )}
-          <Pressable
-            style={styles.secondary}
-            onPress={localStream ? endPreview : startPreview}
-          >
-            <Text style={styles.secondaryText}>
-              {localStream ? 'Stop camera test' : 'Test camera and microphone'}
-            </Text>
-          </Pressable>
+          {!localStream && (
+            <Pressable style={styles.secondary} onPress={startPreview}>
+              <Text style={styles.secondaryText}>Test camera and microphone</Text>
+            </Pressable>
+          )}
           {localStream && (
             <View style={styles.controls}>
               <Pressable style={styles.control} onPress={toggleMute}>
@@ -289,10 +297,7 @@ function App() {
           )}
           <Pressable
             style={styles.secondary}
-            onPress={() => {
-              endPreview();
-              setMode('home');
-            }}
+            onPress={leaveSession}
           >
             <Text style={styles.secondaryText}>Back</Text>
           </Pressable>

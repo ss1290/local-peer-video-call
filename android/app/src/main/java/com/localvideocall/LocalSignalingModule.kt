@@ -12,17 +12,22 @@ class LocalSignalingModule(private val context: ReactApplicationContext) : React
   private var server: ServerSocket? = null
   private var client: Socket? = null
   private var roomId = ""
+  private var serverPort = 0
 
   override fun getName() = "LocalSignaling"
 
   @ReactMethod fun startLocalServer(promise: Promise) {
-    if (server != null) { promise.resolve(roomId); return }
+    if (server != null) {
+      promise.resolve(Arguments.createMap().apply { putString("roomId", roomId); putInt("port", serverPort); putString("ip", localIp()) })
+      return
+    }
     thread {
       try {
         server = ServerSocket(0)
+        serverPort = server!!.localPort
         roomId = UUID.randomUUID().toString().substring(0, 6).uppercase()
-        send("serverStarted", Arguments.createMap().apply { putString("roomId", roomId); putInt("port", server!!.localPort) })
-        promise.resolve(Arguments.createMap().apply { putString("roomId", roomId); putInt("port", server!!.localPort); putString("ip", localIp()) })
+        send("serverStarted", Arguments.createMap().apply { putString("roomId", roomId); putInt("port", serverPort) })
+        promise.resolve(Arguments.createMap().apply { putString("roomId", roomId); putInt("port", serverPort); putString("ip", localIp()) })
         client = server!!.accept()
         send("peerConnected", Arguments.createMap())
         readLoop(client!!)
@@ -47,6 +52,6 @@ class LocalSignalingModule(private val context: ReactApplicationContext) : React
     catch (e: Exception) { promise.reject("SEND_FAILED", e.message, e) }
   }
 
-  @ReactMethod fun stopLocalServer(promise: Promise) { try { client?.close(); server?.close(); client = null; server = null; promise.resolve(true) } catch (e: Exception) { promise.reject("STOP_FAILED", e.message, e) } }
+  @ReactMethod fun stopLocalServer(promise: Promise) { try { client?.close(); server?.close(); client = null; server = null; roomId = ""; serverPort = 0; promise.resolve(true) } catch (e: Exception) { promise.reject("STOP_FAILED", e.message, e) } }
   private fun send(name: String, params: WritableMap) { context.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(name, params) }
 }
