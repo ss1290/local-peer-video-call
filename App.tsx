@@ -71,11 +71,14 @@ function App() {
         );
     };
     peer.ontrack = (event: any) => {
-      if (event.streams?.[0]) setRemoteStream(event.streams[0]);
+      if (event.streams?.[0]) {
+        setRemoteStream(event.streams[0]);
+        setStatus('In call');
+      }
     };
     peerRef.current = peer;
     return peer;
-  }, []);
+  }, [setStatus]);
   React.useEffect(() => {
     const subscription = DeviceEventEmitter.addListener(
       'signalingMessage',
