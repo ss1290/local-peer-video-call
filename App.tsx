@@ -315,12 +315,11 @@ function App() {
               <Text style={styles.buttonText}>End call</Text>
             </Pressable>
           )}
-          <Pressable
-            style={styles.secondary}
-            onPress={leaveSession}
-          >
-            <Text style={styles.secondaryText}>Back</Text>
-          </Pressable>
+          {!remoteStream && (
+            <Pressable style={styles.secondary} onPress={leaveSession}>
+              <Text style={styles.secondaryText}>Back</Text>
+            </Pressable>
+          )}
         </ScrollView>
       </SafeAreaView>
     </SafeAreaProvider>
