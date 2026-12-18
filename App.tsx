@@ -53,6 +53,8 @@ function App() {
   const [remoteStream, setRemoteStream] = React.useState<MediaStream | null>(
     null,
   );
+  const isConnected =
+    status === 'Connected to host' || status.startsWith('Room ');
   const peerRef = React.useRef<RTCPeerConnection | null>(null);
   const makePeer = React.useCallback((stream: MediaStream) => {
     const peer = new RTCPeerConnection({ iceServers: [] });
@@ -142,6 +144,13 @@ function App() {
     } catch {}
     resetSession();
   };
+  const endCall = async () => {
+    endPreview();
+    try {
+      await LocalSignaling?.stopLocalServer?.();
+    } catch {}
+    setStatus('Call ended');
+  };
   const startCall = async () => {
     if (!localStream) await startPreview();
     const stream = localStream;
@@ -211,11 +220,17 @@ function App() {
           </Text>
           <Text style={styles.status}>{status}</Text>
           {localStream && (
-            <RTCView
-              streamURL={localStream.toURL()}
-              style={styles.preview}
-              objectFit="cover"
-            />
+            cameraEnabled ? (
+              <RTCView
+                streamURL={localStream.toURL()}
+                style={styles.preview}
+                objectFit="cover"
+              />
+            ) : (
+              <View style={[styles.preview, styles.cameraOff]}>
+                <Text style={styles.cameraOffText}>Camera off</Text>
+              </View>
+            )
           )}
           {remoteStream && (
             <RTCView
@@ -224,7 +239,7 @@ function App() {
               objectFit="cover"
             />
           )}
-          {mode === 'client' && (
+          {mode === 'client' && !isConnected && (
             <TextInput
               value={ip}
               onChangeText={setIp}
@@ -232,7 +247,7 @@ function App() {
               style={styles.input}
             />
           )}
-          <Pressable
+          {!isConnected && <Pressable
             style={styles.primary}
             onPress={async () => {
               Keyboard.dismiss();
@@ -270,7 +285,7 @@ function App() {
             <Text style={styles.buttonText}>
               {mode === 'host' ? 'Start local server' : 'Connect to host'}
             </Text>
-          </Pressable>
+          </Pressable>}
           {localStream && (
             <Pressable style={styles.primary} onPress={startCall}>
               <Text style={styles.buttonText}>Start video call</Text>
@@ -285,15 +300,20 @@ function App() {
             <View style={styles.controls}>
               <Pressable style={styles.control} onPress={toggleMute}>
                 <Text style={styles.controlText}>
-                  {muted ? 'Unmute' : 'Mute'}
+                  {muted ? '🔇 Unmute' : '🎤 Mute'}
                 </Text>
               </Pressable>
               <Pressable style={styles.control} onPress={toggleCamera}>
                 <Text style={styles.controlText}>
-                  {cameraEnabled ? 'Camera off' : 'Camera on'}
+                  {cameraEnabled ? '📹 Camera off' : '📹 Camera on'}
                 </Text>
               </Pressable>
             </View>
+          )}
+          {remoteStream && (
+            <Pressable style={styles.endCall} onPress={endCall}>
+              <Text style={styles.buttonText}>End call</Text>
+            </Pressable>
           )}
           <Pressable
             style={styles.secondary}
@@ -353,6 +373,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   controlText: { color: '#fff', fontWeight: '600' },
+  endCall: {
+    backgroundColor: '#d9485f',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  cameraOff: { alignItems: 'center', justifyContent: 'center' },
+  cameraOffText: { color: '#fff', fontSize: 16, fontWeight: '600' },
 });
 
 export default App;
