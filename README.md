@@ -13,7 +13,7 @@ Android-only local peer-to-peer video/audio calling application built with React
 - Host and Client roles on the same Wi-Fi or hotspot
 - Local Kotlin TCP signaling server with SDP offer/answer and ICE candidate exchange
 - Two-way WebRTC video and audio
-- Camera and microphone controls, camera switching, call end, and connection status
+- Camera and microphone controls, camera enable/disable, call end, and connection status
 - React Native New Architecture and Hermes enabled
 - Runtime camera/microphone permissions and resource cleanup on unmount
 

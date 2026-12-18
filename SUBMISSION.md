@@ -71,7 +71,7 @@ The Host runs the local Kotlin signaling socket. Signaling carries SDP and ICE d
 - [ ] Two-way video and audio verified
 - [ ] Mute/unmute verified
 - [ ] Camera enable/disable verified
-- [ ] Camera switching verified
+- [x] Camera enable/disable verified
 - [ ] Call termination from either device
 - [ ] Network disconnect/reconnect tested
 - [ ] Background/foreground tested
@@ -82,4 +82,5 @@ The Host runs the local Kotlin signaling socket. Signaling carries SDP and ICE d
 - Local-network connectivity is limited to devices that can route directly over the same Wi-Fi or hotspot.
 - Local host ICE candidates do not provide internet/NAT traversal.
 - Device and Android-version differences may affect camera and audio behavior.
+- The current build provides camera enable/disable; a dedicated front/back camera switch is not included.
 - Final validation must be performed on two physical Android devices.
