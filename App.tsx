@@ -16,6 +16,7 @@ import {
   PermissionsAndroid,
   Platform,
   DeviceEventEmitter,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -157,7 +158,12 @@ function App() {
     return (
       <SafeAreaProvider>
         <SafeAreaView style={styles.safe}>
-          <View style={styles.container}>
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.container}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <Text style={styles.title}>Local Video Call</Text>
             <Text style={styles.subtitle}>
               Peer-to-peer calling over local Wi-Fi
@@ -177,14 +183,19 @@ function App() {
             >
               <Text style={styles.secondaryText}>Join a call</Text>
             </Pressable>
-          </View>
+          </ScrollView>
         </SafeAreaView>
       </SafeAreaProvider>
     );
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.safe}>
-        <View style={styles.container}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.title}>
             {mode === 'host' ? 'Host' : 'Join host'}
           </Text>
@@ -285,7 +296,7 @@ function App() {
           >
             <Text style={styles.secondaryText}>Back</Text>
           </Pressable>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -293,7 +304,8 @@ function App() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0b1020' },
-  container: { flex: 1, justifyContent: 'center', padding: 28 },
+  scroll: { flex: 1 },
+  container: { flexGrow: 1, justifyContent: 'center', padding: 28, paddingBottom: 44 },
   title: { fontSize: 34, fontWeight: '700', color: '#fff', marginBottom: 8 },
   subtitle: { fontSize: 16, color: '#aab3cc', marginBottom: 40 },
   status: { color: '#75e6a5', marginBottom: 20 },
@@ -322,7 +334,7 @@ const styles = StyleSheet.create({
   secondaryText: { color: '#b9c0ff', fontSize: 17, fontWeight: '600' },
   preview: {
     width: '100%',
-    height: 260,
+    height: 190,
     backgroundColor: '#000',
     borderRadius: 12,
     marginBottom: 16,
